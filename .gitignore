@@ -1,0 +1,25 @@
+# 密钥/配置：绝对不能提交
+.env
+*.env
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+
+# 本地数据 / 日志
+*.db
+*.sqlite
+*.sqlite3
+*.log
+data/
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
