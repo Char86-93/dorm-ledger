@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>宿舍小账本 · DormLedger</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top">
+  <h1>🏠 宿舍小账本</h1>
+  <p class="sub">一句话记一笔宿舍 AA 账 · 自动算清谁欠谁</p>
+</header>
+
+<main>
+  <!-- 1 成员 -->
+  <section class="card" id="members-card">
+    <h2><span class="num">1</span> 成员</h2>
+    <form id="member-form" class="row" autocomplete="off">
+      <input id="member-name" maxlength="24" placeholder="昵称（1–12 个字符）" aria-label="成员昵称">
+      <button type="submit" class="btn">添加成员</button>
+    </form>
+    <div id="member-list" class="chips"></div>
+    <p class="hint">不区分大小写去重；已有账目的成员，要先删掉相关账目才能删。</p>
+  </section>
+
+  <!-- 2 一句话记账 -->
+  <section class="card" id="ai-card">
+    <h2><span class="num">2</span> 一句话记账 <span class="ai-tag">AI</span></h2>
+    <div class="row">
+      <label class="me-label">我是
+        <select id="me-select" aria-label="当前用户"></select>
+      </label>
+      <input id="ai-text" maxlength="200" placeholder="例：昨天我垫了 86 块外卖，四个人平分" aria-label="一句话">
+      <button id="ai-btn" type="button" class="btn">解析</button>
+    </div>
+    <p id="ai-msg" class="msg" role="status"></p>
+    <p class="hint">解析结果只会填到下面的表单，点「确认入账」才会记账。没配置模型时这条不可用，其余功能照常。</p>
+  </section>
+
+  <!-- 3 记账表单（手动 / 确认 AI 解析） -->
+  <section class="card" id="form-card">
+    <h2><span class="num">3</span> <span id="form-title">手动记账</span></h2>
+    <p id="form-msg" class="msg" role="status"></p>
+    <form id="entry-form" autocomplete="off">
+      <div class="grid3">
+        <label>日期<input type="date" id="f-date"></label>
+        <label>金额（元）<input type="number" id="f-amount" step="0.01" min="0.01" max="10000" placeholder="86.00" inputmode="decimal"></label>
+        <label>描述（≤60 字）<input id="f-desc" maxlength="60" placeholder="外卖 / 换水 / 日用品"></label>
+      </div>
+
+      <fieldset>
+        <legend>付款人（我垫的钱）</legend>
+        <div id="payer-options" class="chips"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>参与人（参与分摊的人）</legend>
+        <div id="participant-options" class="chips"></div>
+      </fieldset>
+
+      <fieldset>
+        <legend>分摊方式</legend>
+        <label class="radio"><input type="radio" name="split" value="equal" checked> 均分</label>
+        <label class="radio"><input type="radio" name="split" value="exact"> 指定金额</label>
+        <div id="share-inputs" class="shares" hidden></div>
+      </fieldset>
+
+      <div class="actions">
+        <button type="submit" id="submit-btn" class="btn primary">记一笔</button>
+        <button type="button" id="cancel-ai-btn" class="btn" hidden>取消（不保存）</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- 4 账本 -->
+  <section class="card" id="ledger-card">
+    <h2><span class="num">4</span> 账本</h2>
+    <div id="entries" class="entries"></div>
+  </section>
+
+  <!-- 5 余额与结算 -->
+  <section class="card" id="settle-card">
+    <h2><span class="num">5</span> 余额与结算</h2>
+    <div id="balances" class="balances"></div>
+    <h3>结算方案（照着转就行）</h3>
+    <div id="settlement" class="settlement"></div>
+    <p class="hint" id="sum-note"></p>
+  </section>
+</main>
+
+<footer class="foot">《智能时代的软件工程》实践作业 · 我的智能小助手 · 宿舍小账本 DormLedger</footer>
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
