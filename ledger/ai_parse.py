@@ -53,15 +53,12 @@ def is_configured() -> bool:
     return all(os.environ.get(k, "").strip() for k in ("LLM_BASE_URL", "LLM_API_KEY", "LLM_MODEL"))
 
 
-def chat_completion(system: str, user: str, timeout: int = 25) -> str:
-    """调用 OpenAI 兼容的 /chat/completions 接口（只用标准库 urllib）。"""
-    base = os.environ.get("LLM_BASE_URL", "").strip()
-    key = os.environ.get("LLM_API_KEY", "").strip()
-    model = os.environ.get("LLM_MODEL", "").strip()
-    if not (base and key and model):
-        raise LLMNotConfigured("未配置模型：请设置 LLM_BASE_URL / LLM_API_KEY / LLM_MODEL")
+def _build_payload(model: str, system: str, user: str) -> dict:
+    """构造 /chat/completions 的请求体。
 
-    url = base.rstrip("/") + "/chat/completions"
+    LLM_THINK=false 时附带 "think": false —— 用于 Ollama 的 qwen3 等“思考模型”：
+    不开的话它会先输出一大段推理，单次请求可能 1~2 分钟。仅本地 Ollama 需要，云端不要设。
+    """
     payload = {
         "model": model,
         "temperature": 0,
@@ -70,6 +67,26 @@ def chat_completion(system: str, user: str, timeout: int = 25) -> str:
             {"role": "user", "content": user},
         ],
     }
+    think = os.environ.get("LLM_THINK", "").strip().lower()
+    if think in ("0", "false", "no", "off"):
+        payload["think"] = False
+    return payload
+
+
+def chat_completion(system: str, user: str, timeout=None) -> str:
+    """调用 OpenAI 兼容的 /chat/completions 接口（只用标准库 urllib）。"""
+    base = os.environ.get("LLM_BASE_URL", "").strip()
+    key = os.environ.get("LLM_API_KEY", "").strip()
+    model = os.environ.get("LLM_MODEL", "").strip()
+    if not (base and key and model):
+        raise LLMNotConfigured("未配置模型：请设置 LLM_BASE_URL / LLM_API_KEY / LLM_MODEL")
+
+    if timeout is None:
+        env_timeout = os.environ.get("LLM_TIMEOUT", "").strip()
+        timeout = int(env_timeout) if env_timeout.isdigit() else 60
+
+    url = base.rstrip("/") + "/chat/completions"
+    payload = _build_payload(model, system, user)
     req = urllib.request.Request(
         url,
         data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),

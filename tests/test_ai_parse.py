@@ -101,3 +101,18 @@ def test_exact_split_candidate():
     cand = parse_entry("小A付了100水电，小A 30 小B 70", ["小A", "小B"], llm=FakeLLM(reply))
     assert cand["split"] == "exact"
     assert cand["shares"] == {"小A": "30.00", "小B": "70.00"}
+
+
+def test_payload_think_flag_only_when_enabled(monkeypatch):
+    """本地 Ollama 的 qwen3 需要 think:false 才不至于慢到 1~2 分钟；云端不设这个字段。"""
+    from ledger.ai_parse import _build_payload
+
+    monkeypatch.delenv("LLM_THINK", raising=False)
+    p = _build_payload("deepseek-chat", "s", "u")
+    assert "think" not in p
+
+    monkeypatch.setenv("LLM_THINK", "false")
+    p2 = _build_payload("qwen3:8b", "s", "u")
+    assert p2["think"] is False
+    assert p2["model"] == "qwen3:8b"
+    assert p2["messages"][0]["role"] == "system"

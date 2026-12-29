@@ -46,8 +46,10 @@ pytest -q
 | `LLM_BASE_URL` | OpenAI 兼容的 API 地址 | `https://api.deepseek.com` |
 | `LLM_API_KEY` | 密钥 —— **只从环境变量读，禁止提交** | （空） |
 | `LLM_MODEL` | 模型名 | `deepseek-chat` / `qwen3:8b` |
+| `LLM_THINK` | 仅本地 Ollama：设 `false` 跳过 qwen3 的“思考”推理（不设的话一次请求可能 1~2 分钟） | `false` |
+| `LLM_TIMEOUT` | 等模型回复的最长秒数（默认 60；本地模型建议 180） | `180` |
 
-想用本地模型：装 [Ollama](https://ollama.com/)，`ollama pull qwen3:8b`，把 `LLM_BASE_URL` 设为 `http://127.0.0.1:11434/v1`，`LLM_API_KEY` 随便填一个占位值即可 —— 完全免费、数据不出本机。
+想用本地模型：装 [Ollama](https://ollama.com/)，`ollama pull qwen3:8b`，把 `LLM_BASE_URL` 设为 `http://127.0.0.1:11434/v1`，`LLM_API_KEY` 随便填一个占位值，并设 `LLM_THINK=false`（跳过 qwen3 的思考推理，否则一次请求要 1~2 分钟）—— 完全免费、数据不出本机。本机已按这个方案装好并实测通过。
 
 ## 目录结构
 
