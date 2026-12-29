@@ -88,4 +88,4 @@ def test_fake_llm_bad_outputs_are_rejected(bad):
 - [ ] 输入一句话 → 出现可编辑确认表单 → 取消不入账；确认才入账
 - [ ] 用一个“坏模型”（返回乱码）→ 提示错误，不崩、不入账
 - [ ] 把 `.env` 里的 key 删掉再 `git grep -i "sk-"` → 无结果
-- [ ] `git log --oneline` 至少 8 条有意义的提交，每人都有提交
+- [ ] `git log --oneline` 至少 8 条有意义的提交（1 人组：都是自己的提交即可）
